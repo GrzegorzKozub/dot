@@ -18,7 +18,12 @@ mapfile -t FIELDS < <(jq -r '
       (.rate_limits.five_hour.used_percentage // ""),
       (.rate_limits.seven_day.used_percentage // ""),
       (.rate_limits.five_hour.resets_at // ""),
-      (.rate_limits.seven_day.resets_at // "")
+      (.rate_limits.seven_day.resets_at // ""),
+      (.rate_limits.spend_limit.used_percentage // ""),
+      (.rate_limits.spend_limit.resets_at // ""),
+      (.rate_limits.spend_limit.used_usd // ""),
+      (.rate_limits.spend_limit.limit_usd // ""),
+      (.rate_limits.spend_limit.period // "")
     )')
 DIR=${FIELDS[0]}
 MODEL=${FIELDS[1]}
@@ -38,6 +43,11 @@ LIMIT_7D=${FIELDS[11]}
 RESET_5H=${FIELDS[12]}
 # shellcheck disable=SC2034
 RESET_7D=${FIELDS[13]}
+SPEND_PCT=${FIELDS[14]}
+SPEND_RESET=${FIELDS[15]}
+SPEND_USD=${FIELDS[16]}
+SPEND_MAX=${FIELDS[17]}
+SPEND_PERIOD=${FIELDS[18]}
 
 CACHE_FILE="${TMPDIR:-/tmp}/statusline-git-cache-$SESSION_ID"
 CACHE_MAX_AGE=5
@@ -83,6 +93,50 @@ fmt_remaining() {
   else
     printf -v OUT '%dm' "$m"
   fi
+}
+
+SPEND_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline-spend.json"
+SPEND_MAX_AGE=${STATUSLINE_SPEND_MAX_AGE:-900}
+[[ $SPEND_MAX_AGE =~ ^[0-9]+$ ]] || SPEND_MAX_AGE=900
+
+oauth_token() {
+  local creds="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json"
+  if [[ -r $creds ]]; then
+    jq -r '.claudeAiOauth.accessToken // empty' "$creds"
+  elif command -v security > /dev/null; then
+    security find-generic-password -s 'Claude Code-credentials' -w | jq -r '.claudeAiOauth.accessToken // empty'
+  fi
+}
+
+# Claude Code doesn't pass a usage-based plan's monthly spend limit to the
+# status line (anthropics/claude-code#96543), so read it from the undocumented
+# /api/oauth/usage endpoint with Claude Code's own OAuth token. Caches {} when
+# the account has no spend limit, so Pro/Max users don't refetch every time.
+refresh_spend() {
+  local lock="$SPEND_CACHE.lock" token tmp
+  mkdir -p "${SPEND_CACHE%/*}"
+  [[ -d $lock ]] && (($(date +%s) - $(stat -c %Y "$lock" 2> /dev/null || stat -f %m "$lock") > 60)) && rmdir "$lock"
+  mkdir "$lock" 2> /dev/null || return 0
+  tmp="$SPEND_CACHE.$$"
+  token=$(oauth_token 2> /dev/null) || token=""
+  if [[ -n $token ]] && curl -sf --max-time 10 https://api.anthropic.com/api/oauth/usage \
+    -H "Authorization: Bearer $token" -H 'anthropic-beta: oauth-2025-04-20' \
+    | jq -c '
+        (.extra_usage // {}) as $e | (.spend // {}) as $s
+        | if $e.is_enabled and $e.monthly_limit then
+            (pow(10; $e.decimal_places // 2)) as $d
+            | {used: ($e.used_credits / $d), limit: ($e.monthly_limit / $d), pct: $e.utilization}
+          elif $s.enabled and $s.limit then
+            {used: ($s.used.amount_minor / pow(10; $s.used.exponent)),
+             limit: ($s.limit.amount_minor / pow(10; $s.limit.exponent)), pct: $s.percent}
+          else {} end' > "$tmp"; then
+    mv "$tmp" "$SPEND_CACHE"
+  else
+    # back off for SPEND_MAX_AGE instead of retrying on every render
+    rm -f "$tmp"
+    if [[ -f $SPEND_CACHE ]]; then touch "$SPEND_CACHE"; else echo '{}' > "$SPEND_CACHE"; fi
+  fi
+  rmdir "$lock"
 }
 
 ctx_icon() {
@@ -247,6 +301,57 @@ for W in '󰅐:LIMIT_5H:RESET_5H' '󰃮:LIMIT_7D:RESET_7D'; do
   P+=$'\e[0m'
   LIMITS+=("$P")
 done
+
+# Monthly spend limit: from the status line JSON when Claude Code sends it,
+# otherwise, with STATUSLINE_SPEND_API=1, from the usage API via a cache that
+# refreshes in the background so rendering never waits
+if [[ -z $SPEND_PCT && ${STATUSLINE_SPEND_API:-} == 1 ]]; then
+  SPEND_AGE=$SPEND_MAX_AGE
+  [[ -f $SPEND_CACHE ]] && SPEND_AGE=$((EPOCHSECONDS - $(stat -c %Y "$SPEND_CACHE" 2> /dev/null || stat -f %m "$SPEND_CACHE")))
+  if ((SPEND_AGE >= SPEND_MAX_AGE)); then
+    (refresh_spend) > /dev/null 2>&1 < /dev/null &
+  fi
+  if [[ -f $SPEND_CACHE ]]; then
+    { read -r SPEND_PCT; read -r SPEND_USD; read -r SPEND_MAX; } < <(jq -r '.pct // "", .used // "", .limit // ""' "$SPEND_CACHE" 2> /dev/null) || :
+    # monthly period: resets on the 1st of next month
+    SPEND_PERIOD=monthly
+    [[ -n $SPEND_PCT ]] && SPEND_RESET=$(date -d "$(date +%Y-%m-01) +1 month" +%s 2> /dev/null \
+      || date -v1d -v+1m -v0H -v0M -v0S +%s 2> /dev/null || :)
+  fi
+fi
+if [[ -n $SPEND_PCT ]]; then
+  printf -v PCT '%.0f' "$SPEND_PCT"
+  # Colour by pace: spend so far against how much of the period has passed, so
+  # 50% spent on the 25th stays grey while 50% spent on the 5th turns red.
+  # The first 10% of the period counts as 10% so day-one spikes don't flash red.
+  C=90
+  if [[ $SPEND_RESET =~ ^[0-9]+$ ]]; then
+    case ${SPEND_PERIOD:-monthly} in
+      daily)  START=$((SPEND_RESET - 86400)) ;;
+      weekly) START=$((SPEND_RESET - 604800)) ;;
+      *)      START=$(date -d "$(date -d "@$SPEND_RESET" '+%F %T') 1 month ago" +%s 2> /dev/null || date -r "$SPEND_RESET" -v-1m +%s 2> /dev/null || :) ;;
+    esac
+    if [[ -n $START ]] && ((SPEND_RESET > START)); then
+      ELAPSED=$(((EPOCHSECONDS - START) * 100 / (SPEND_RESET - START)))
+      ((ELAPSED < 10)) && ELAPSED=10
+      PACE=$((PCT * 100 / ELAPSED))
+      if ((PACE >= 150)); then C=31; elif ((PACE > 100)); then C=33; fi
+    fi
+  fi
+  ((PCT >= 90)) && C=31
+  if [[ -n $SPEND_USD && -n $SPEND_MAX ]]; then
+    printf -v P '\e[%sm %.0f %.0f' "$C" "$SPEND_USD" "$SPEND_MAX"
+  else
+    printf -v P '\e[%sm %s%%' "$C" "$PCT"
+  fi
+  if [[ $SPEND_RESET =~ ^[0-9]+$ ]]; then
+    UNTIL=$(LC_TIME=C date -d "@$SPEND_RESET" '+%b %-d' 2> /dev/null || LC_TIME=C date -r "$SPEND_RESET" '+%b %-d' 2> /dev/null || :)
+    [[ -n $UNTIL ]] && P+=" 󰃮 ${UNTIL,,}"
+  fi
+  P+=$'\e[0m'
+  LIMITS+=("$P")
+fi
+
 if ((${#LIMITS[@]})); then
   printf -v P '%s ' "${LIMITS[@]}"
   PARTS+=("${P% }")
