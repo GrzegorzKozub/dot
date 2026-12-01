@@ -92,6 +92,7 @@ mise install
 # python
 
 for TOOL in lastversion linecast; do uv tool install $TOOL; done
+
 uv tool install git+https://github.com/GrzegorzKozub/tiddl
 uv tool install --with yt-dlp-ejs 'yt-dlp[secretstorage]'
 
