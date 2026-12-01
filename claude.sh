@@ -61,6 +61,7 @@ if [[ $HOST == 'worker' ]]; then
   npx --yes skills add mattpocock/skills \
     --agent claude-code --copy --global --yes \
     --skill \
+      code-review \
       codebase-design \
       grill-me \
       grilling \
