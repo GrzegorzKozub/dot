@@ -95,7 +95,7 @@ fmt_remaining() {
   fi
 }
 
-SPEND_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline-spend.json"
+SPEND_CACHE="${TMPDIR:-/tmp}/statusline-spend-cache.json"
 SPEND_MAX_AGE=${STATUSLINE_SPEND_MAX_AGE:-900}
 [[ $SPEND_MAX_AGE =~ ^[0-9]+$ ]] || SPEND_MAX_AGE=900
 
