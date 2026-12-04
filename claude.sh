@@ -41,6 +41,18 @@ mkdir -p "$XDG_CONFIG_HOME"/claude/themes
 ln -sf "$(dirname "$(realpath "$0")")"/claude/claude/themes/gruvbox-material-dark.json \
   "$XDG_CONFIG_HOME"/claude/themes/gruvbox-material-dark.json
 
+# --chrome & /chrome
+
+if [[ $HOST == 'worker' ]]; then
+
+  MANIFEST=com.anthropic.claude_code_browser_extension.json
+
+  mkdir -p "$XDG_CONFIG_HOME"/BraveSoftware/Brave-Origin/NativeMessagingHosts
+  ln -sf "$(dirname "$(realpath "$0")")"/claude/claude/"$MANIFEST" \
+    "$XDG_CONFIG_HOME"/BraveSoftware/Brave-Origin/NativeMessagingHosts/"$MANIFEST"
+
+fi
+
 # mcp
 
 # shellcheck disable=SC2016

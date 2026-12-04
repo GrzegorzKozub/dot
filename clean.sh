@@ -12,6 +12,15 @@ rm -rf ~/.claude/
 rm -rf "$XDG_CACHE_HOME"/claude-cli-nodejs/
 # rm -rf "$XDG_CONFIG_HOME"/anthropic/
 
+# created every time --chrome or /chrome is used
+rm -rf \
+  "$XDG_CONFIG_HOME"/BraveSoftware/Brave-Browser \
+  "$XDG_CONFIG_HOME"/chromium \
+  "$XDG_CONFIG_HOME"/google-chrome \
+  "$XDG_CONFIG_HOME"/microsoft-edge \
+  "$XDG_CONFIG_HOME"/opera \
+  "$XDG_CONFIG_HOME"/vivaldi
+
 # github
 
 rm -rf "$XDG_CACHE_HOME"/gh/
