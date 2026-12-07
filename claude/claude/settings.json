@@ -211,7 +211,7 @@
         "~/.local/share/mcp-inspector",
         "~/.local/share/mise",
         "~/code/apsis",
-        "/run/media/greg/data/.config/claude/plugins/cache"
+        "/run/media/greg/data/.config/claude/plugins"
       ]
     },
     "credentials": {
