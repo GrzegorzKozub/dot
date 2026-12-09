@@ -28,7 +28,6 @@ mapfile -t FIELDS < <(jq -r '
 DIR=${FIELDS[0]}
 MODEL=${FIELDS[1]}
 USED=${FIELDS[2]}
-MAX=${FIELDS[3]}
 CUR_IN=${FIELDS[4]}
 EFFORT=${FIELDS[5]}
 VIM_MODE=${FIELDS[6]}
@@ -264,11 +263,32 @@ if [[ -n $USED ]]; then
   else
     CTX_FG=90; CTX_BG=100
   fi
-  if [[ -n $CUR_IN && -n $MAX ]]; then
+  if [[ -n $CUR_IN ]]; then
     fmt_tokens CUR_IN_STR "$CUR_IN"
-    fmt_tokens MAX_STR "$MAX"
-    printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%% %s %s\e[0;%sm\xee\x82\xb4\e[0m' \
-      "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CUR_IN_STR" "$MAX_STR" "$CTX_FG"
+    # used_percentage is relative to the auto-compact window, which the payload
+    # doesn't report, so back it out of tokens / percentage. The percentage is a
+    # whole number (rounded or floored), so the window lies anywhere in
+    # [t*100/(p+1), t*100/(p-0.5)]; pick the roundest number in that range
+    # (multiple of 1M, then 500k, 100k, 50k, 10k). Below 5% the range is too wide.
+    WIN_STR=
+    if ((USED_INT >= 5)); then
+      WIN=$(awk -v t="$CUR_IN" -v p="$USED" 'BEGIN {
+        lo = t * 100 / (p + 1); hi = t * 100 / (p - 0.5)
+        split("1000000 500000 100000 50000 10000", steps, " ")
+        for (i = 1; i <= 5; i++) {
+          c = int((lo + steps[i] - 1) / steps[i]) * steps[i]
+          if (c <= hi) { printf "%d", c; exit }
+        }
+        printf "%d", int(t * 100 / p / 10000 + 0.5) * 10000
+      }')
+      ((WIN > 0)) && fmt_tokens WIN_STR "$WIN"
+    fi
+    # 32k of 400k reads as 32/400k: drop the numerator's unit when it matches
+    if [[ -n $WIN_STR && ${CUR_IN_STR: -1} == "${WIN_STR: -1}" && ${CUR_IN_STR: -1} == [kM] ]]; then
+      CUR_IN_STR=${CUR_IN_STR%?}
+    fi
+    printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%% %s%s\e[0;%sm\xee\x82\xb4\e[0m' \
+      "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CUR_IN_STR" "${WIN_STR:+/$WIN_STR}" "$CTX_FG"
   else
     printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%%\e[0;%sm\xee\x82\xb4\e[0m' \
       "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CTX_FG"
@@ -340,7 +360,7 @@ if [[ -n $SPEND_PCT ]]; then
   fi
   ((PCT >= 90)) && C=31
   if [[ -n $SPEND_USD && -n $SPEND_MAX ]]; then
-    printf -v P '\e[%sm %.0f %.0f' "$C" "$SPEND_USD" "$SPEND_MAX"
+    printf -v P '\e[%sm %.0f/%.0f' "$C" "$SPEND_USD" "$SPEND_MAX"
   else
     printf -v P '\e[%sm %s%%' "$C" "$PCT"
   fi
