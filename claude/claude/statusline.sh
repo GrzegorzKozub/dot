@@ -341,9 +341,10 @@ if [[ -z $SPEND_PCT && ${STATUSLINE_SPEND_API:-} == 1 ]]; then
 fi
 if [[ -n $SPEND_PCT ]]; then
   printf -v PCT '%.0f' "$SPEND_PCT"
-  # Colour by pace: spend so far against how much of the period has passed, so
-  # 50% spent on the 25th stays grey while 50% spent on the 5th turns red.
-  # The first 10% of the period counts as 10% so day-one spikes don't flash red.
+  # Colour by pace: how many points the share spent is ahead of the share of
+  # the period that has passed. A fixed lead rather than a ratio, so a few heavy
+  # days early in the month don't turn it red: amber at more than 10 points
+  # ahead, red at more than 25 (48% spent on the 10th, 30% through, is amber).
   C=90
   if [[ $SPEND_RESET =~ ^[0-9]+$ ]]; then
     case ${SPEND_PERIOD:-monthly} in
@@ -353,9 +354,8 @@ if [[ -n $SPEND_PCT ]]; then
     esac
     if [[ -n $START ]] && ((SPEND_RESET > START)); then
       ELAPSED=$(((EPOCHSECONDS - START) * 100 / (SPEND_RESET - START)))
-      ((ELAPSED < 10)) && ELAPSED=10
-      PACE=$((PCT * 100 / ELAPSED))
-      if ((PACE >= 150)); then C=31; elif ((PACE > 100)); then C=33; fi
+      AHEAD=$((PCT - ELAPSED))
+      if ((AHEAD > 25)); then C=31; elif ((AHEAD > 10)); then C=33; fi
     fi
   fi
   ((PCT >= 90)) && C=31
@@ -363,10 +363,6 @@ if [[ -n $SPEND_PCT ]]; then
     printf -v P '\e[%sm %.0f/%.0f' "$C" "$SPEND_USD" "$SPEND_MAX"
   else
     printf -v P '\e[%sm %s%%' "$C" "$PCT"
-  fi
-  if [[ $SPEND_RESET =~ ^[0-9]+$ ]]; then
-    UNTIL=$(LC_TIME=C date -d "@$SPEND_RESET" '+%b %-d' 2> /dev/null || LC_TIME=C date -r "$SPEND_RESET" '+%b %-d' 2> /dev/null || :)
-    [[ -n $UNTIL ]] && P+=" 󰃮 ${UNTIL,,}"
   fi
   P+=$'\e[0m'
   LIMITS+=("$P")
