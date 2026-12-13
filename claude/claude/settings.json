@@ -215,6 +215,7 @@
       ]
     },
     "credentials": {
+      "preset": "standard",
       "files": [
         {
           "path": "~/.aws/credentials",
