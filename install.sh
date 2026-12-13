@@ -69,6 +69,10 @@ pass init grzegorz.kozub@gmail.com
 
 bat cache --build
 
+# brave
+
+"${BASH_SOURCE%/*}"/brave/install.sh
+
 # mise
 
 export NPM_CONFIG_CACHE=$XDG_CACHE_HOME/npm

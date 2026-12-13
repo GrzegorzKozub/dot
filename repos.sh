@@ -5,6 +5,7 @@ DIR=$(dirname "$(realpath "$0")")
 GH='git@github.com:GrzegorzKozub'
 
 declare -A REPOS=(
+  ["brave"]="$GH/brave.git"
   ["mpv/mpv"]="$GH/mpv.git"
   ["nvim/nvim"]="$GH/nvim.git"
   ["vscode/user-data"]="$GH/vscode.git"
