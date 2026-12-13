@@ -31,10 +31,6 @@ ya pkg upgrade
 
 # "${BASH_SOURCE%/*}"/shared.sh
 
-# brave
-
-"${BASH_SOURCE%/*}"/brave/install.sh
-
 # mise
 
 mise upgrade

@@ -71,7 +71,7 @@ bat cache --build
 
 # brave
 
-"${BASH_SOURCE%/*}"/brave/install.sh
+# "${BASH_SOURCE%/*}"/brave/install.sh
 
 # mise
 
