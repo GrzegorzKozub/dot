@@ -198,10 +198,6 @@
         ".",
         "~/.cache/bun"
       ],
-      "denyWrite": [
-        "/run/media",
-        "~/"
-      ],
       "denyRead": [
         "/run/media",
         "~/"
