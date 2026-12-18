@@ -333,6 +333,13 @@ if [[ -z $SPEND_PCT && ${STATUSLINE_SPEND_API:-} == 1 ]]; then
   fi
   if [[ -f $SPEND_CACHE ]]; then
     { read -r SPEND_PCT; read -r SPEND_USD; read -r SPEND_MAX; } < <(jq -r '.pct // "", .used // "", .limit // ""' "$SPEND_CACHE" 2> /dev/null) || :
+    # limit within $5 of a whole thousand (e.g. 1003.50, 1997): show it as
+    # 1k, 2k, ...
+    if [[ $SPEND_MAX =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+      printf -v M '%.0f' "$SPEND_MAX"
+      K=$(((M + 500) / 1000)) D=$((M - K * 1000))
+      ((K > 0 && D >= -5 && D <= 5)) && SPEND_MAX_LABEL=${K}k
+    fi
     # monthly period: resets on the 1st of next month
     SPEND_PERIOD=monthly
     [[ -n $SPEND_PCT ]] && SPEND_RESET=$(date -d "$(date +%Y-%m-01) +1 month" +%s 2> /dev/null \
@@ -360,7 +367,8 @@ if [[ -n $SPEND_PCT ]]; then
   fi
   ((PCT >= 90)) && C=31
   if [[ -n $SPEND_USD && -n $SPEND_MAX ]]; then
-    printf -v P '\e[%sm %.0f/%.0f' "$C" "$SPEND_USD" "$SPEND_MAX"
+    printf -v M '%.0f' "$SPEND_MAX"
+    printf -v P '\e[%sm %.0f/%s' "$C" "$SPEND_USD" "${SPEND_MAX_LABEL:-$M}"
   else
     printf -v P '\e[%sm %s%%' "$C" "$PCT"
   fi
