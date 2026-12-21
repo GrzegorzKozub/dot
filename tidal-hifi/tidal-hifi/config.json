@@ -4,7 +4,8 @@
 		"tidalUrl": "https://tidal.com",
 		"controllerType": "mediaSessionController",
 		"userAgent": "default",
-		"notificationImageDownscaling": false
+		"notificationImageDownscaling": false,
+		"mprisLocalAlbumArt": false
 	},
 	"api": false,
 	"apiSettings": {
@@ -27,7 +28,8 @@
 		"usingText": "Playing media on TIDAL",
 		"includeTimestamps": true,
 		"detailsPrefix": "Listening to ",
-		"buttonText": "Play on Tidal"
+		"buttonText": "Play on Tidal",
+		"cycleStatus": false
 	},
 	"ListenBrainz": {
 		"enabled": false,
@@ -97,7 +99,7 @@
 	},
 	"__internal__": {
 		"migrations": {
-			"version": "9.0.1"
+			"version": "9.1.0"
 		}
 	}
 }
