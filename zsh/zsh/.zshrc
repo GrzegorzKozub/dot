@@ -314,6 +314,9 @@ zi as'completion' lucid wait'0' for \
   OMZ::plugins/docker-compose/_docker-compose \
   OMZ::plugins/pip/_pip
 
+# workaround https://github.com/z-shell/zi/issues/668
+[[ -e $ZI[ZCOMPDUMP_PATH].lock ]] || touch -d '2 days ago' $ZI[ZCOMPDUMP_PATH].lock
+
 # https://wiki.zshell.dev/docs/guides/commands#calling-compinit-with-turbo-mode
 zi ice atload'zicompinit_fast' lucid nocompletions wait'0'
 zi light "$ZDOTDIR"/compinit
