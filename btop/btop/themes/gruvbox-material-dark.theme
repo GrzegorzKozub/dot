@@ -53,3 +53,10 @@ theme[upload_end]=""
 
 theme[proc_misc]="#a9b665" # green
 
+
+theme[followed_bg]="#45403d" # bg3
+theme[followed_fg]="#d8a657" # yellow
+theme[proc_follow_bg]="#45403d" # bg3
+theme[proc_pause_bg]="#ea6962" # red
+theme[proc_banner_bg]="#45403d" # bg3
+theme[proc_banner_fg]="#d4be98" # fg0
