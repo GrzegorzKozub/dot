@@ -1,15 +1,19 @@
 [hotkey]
-key = "SCROLLLOCK"
-modifiers = []
+enabled = false # default true
 
 [audio]
-device = "default"
-sample_rate = 16000
-max_duration_secs = 60
+device = "default" # default
+sample_rate = 16000 # default
+max_duration_secs = 120 # default 60
+duck_media = true
 
 [output]
-mode = "type"
-shift_enter_newlines = true
+mode = "type" # default "type"
+shift_enter_newlines = true # default false
+append_text = " " # default none
 
   [output.notification]
-  on_transcription = false
+  on_transcription = false # default true
+
+[history]
+enabled = true
