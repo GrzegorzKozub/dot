@@ -12,8 +12,19 @@ theme[title]="#928374" # grey1
 
 theme[graph_text]="#665c54" # bg5
 
-theme[selected_bg]="#32302f" # bg0
-theme[selected_fg]="#b47109" # term_orange
+theme[selected_bg]="#665c54" # bg5
+theme[selected_fg]="#d4be98" # fg0
+
+theme[followed_bg]="#665c54" # bg5
+theme[followed_fg]="#d4be98" # fg0
+
+theme[proc_follow_bg]="#d8a657" # yellow
+theme[proc_pause_bg]="#d8a657" # yellow
+
+theme[proc_banner_bg]="#d8a657" # yellow
+theme[proc_banner_fg]="#32302f" # bg0
+
+theme[proc_misc]="#a9b665" # green
 
 theme[inactive_fg]="#3c3836" # bg1
 
@@ -35,7 +46,7 @@ theme[available_start]="#a9b665" # green
 theme[available_mid]=""
 theme[available_end]=""
 
-theme[cached_start]="#7daea3" # blue
+theme[cached_start]="#d8a657" # yellow
 theme[cached_mid]=""
 theme[cached_end]=""
 
@@ -51,12 +62,6 @@ theme[upload_start]="#d3869b" # purple
 theme[upload_mid]=""
 theme[upload_end]=""
 
-theme[proc_misc]="#a9b665" # green
-
-
-theme[followed_bg]="#45403d" # bg3
-theme[followed_fg]="#d8a657" # yellow
-theme[proc_follow_bg]="#45403d" # bg3
-theme[proc_pause_bg]="#ea6962" # red
-theme[proc_banner_bg]="#45403d" # bg3
-theme[proc_banner_fg]="#d4be98" # fg0
+theme[process_start]="#a9b665" # green
+theme[process_mid]="#d8a657" # yellow
+theme[process_end]="#ea6962" # red
