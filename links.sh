@@ -12,7 +12,6 @@ DIR=$(dirname "$(realpath "$0")")
 
 stow --dir="${BASH_SOURCE%/*}" --target="$XDG_CONFIG_HOME" --stow \
   bat \
-  bottom \
   btop \
   cava \
   f-sy-h \
