@@ -8,6 +8,6 @@ stow --dir="${BASH_SOURCE%/*}" --target="$HOME" --stow \
 
 DATA=/run/media/$USER/data/.data
 
-[[ -d $DATA/lmstudio ]] || mkdir "$DATA"/lmstudio
+mkdir -p "$DATA"/lmstudio
 [[ -e $XDG_DATA_HOME/lmstudio ]] && rm -rf "$XDG_DATA_HOME"/lmstudio
 ln -s "$DATA"/lmstudio "$XDG_DATA_HOME"/lmstudio
