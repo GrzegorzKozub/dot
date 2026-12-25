@@ -8,12 +8,13 @@ link_settings_plugin = false
 enabled = false
 
 [whisper]
-model = "medium.en" # base - fast, medium - accurate, .en - just english
+model = "base.en" # base - fast, medium - accurate, .en - just english
 language = "en" # ["en", "pl"]
 on_demand_loading = true
 gpu_isolation = true
 
 [output]
+type_delay_ms = 5 # eitype drops keys on mutter with 0
 append_text = " "
 shift_enter_newlines = true
 
