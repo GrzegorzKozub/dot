@@ -1,19 +1,37 @@
-[hotkey]
-enabled = false # default true
+[tray]
+enabled = false
 
-[audio]
-device = "default" # default
-sample_rate = 16000 # default
-max_duration_secs = 120 # default 60
-duck_media = true
+[omarchy]
+link_settings_plugin = false
+
+[hotkey]
+enabled = false
+
+[whisper]
+model = "medium.en" # base - fast, medium - accurate, .en - just english
+language = "en" # ["en", "pl"]
+on_demand_loading = true
+gpu_isolation = true
 
 [output]
-mode = "type" # default "type"
-shift_enter_newlines = true # default false
-append_text = " " # default none
+append_text = " "
+shift_enter_newlines = true
 
   [output.notification]
-  on_transcription = false # default true
+  on_transcription = false
+  on_no_speech = false
+  show_edits = false
+
+[text]
+lard_disfluency = true
+repair_sentence_breaks = true
+format_numbers = true
+
+[meeting]
+offer_enable = false
 
 [history]
 enabled = true
+
+[osd]
+enabled = false
