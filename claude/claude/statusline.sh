@@ -148,15 +148,50 @@ ctx_icon() {
   OUT="${CTX_ICONS[idx]}"
 }
 
+git_state() {
+  local git_dir=$1 dir="" name="" step="" total="" head="" todo
+  STATE="" STATE_BRANCH=""
+  if [[ -d $git_dir/rebase-merge ]]; then
+    name=rebase dir=$git_dir/rebase-merge step=msgnum total=end
+  elif [[ -d $git_dir/rebase-apply ]]; then
+    name=rebase dir=$git_dir/rebase-apply step=next total=last
+    if [[ -f $dir/applying ]]; then name=am; fi
+  elif [[ -f $git_dir/MERGE_HEAD ]]; then name=merge
+  elif [[ -f $git_dir/CHERRY_PICK_HEAD ]]; then name=cherry-pick
+  elif [[ -f $git_dir/REVERT_HEAD ]]; then name=revert
+  elif [[ -s $git_dir/sequencer/todo ]]; then
+    read -r todo _ < "$git_dir/sequencer/todo" || :
+    if [[ $todo == revert ]]; then name=revert; else name=cherry-pick; fi
+  elif [[ -f $git_dir/BISECT_LOG ]]; then name=bisect
+  fi
+  STATE=$name
+  if [[ -n $dir ]]; then
+    step=$(cat "$dir/$step" 2> /dev/null || :)
+    total=$(cat "$dir/$total" 2> /dev/null || :)
+    head=$(cat "$dir/head-name" 2> /dev/null || :)
+    if [[ -n $step && -n $total ]]; then STATE+=" $step/$total"; fi
+    if [[ $head == refs/heads/* ]]; then STATE_BRANCH=${head#refs/heads/}; fi
+  fi
+}
+
 if cache_is_stale; then
   BRANCH=$(git -C "$DIR" symbolic-ref --short HEAD 2> /dev/null || :)
   TAG=$(git -C "$DIR" describe --exact-match --tags HEAD 2> /dev/null || :)
-  if [[ -z $BRANCH ]]; then
-    BRANCH="${TAG:-$(git -C "$DIR" rev-parse --short HEAD 2> /dev/null || :)}"
+  STATE="" STATE_BRANCH="" HASH=0 STASHES=0
+  GIT_DIR_PATH=$(git -C "$DIR" rev-parse --absolute-git-dir 2> /dev/null || :)
+  if [[ -n $GIT_DIR_PATH ]]; then git_state "$GIT_DIR_PATH"; fi
+  if [[ -z $BRANCH && -n $STATE_BRANCH ]]; then
+    BRANCH=$STATE_BRANCH TAG=""
+  elif [[ -z $BRANCH && -n $TAG ]]; then
+    BRANCH=$TAG
+  elif [[ -z $BRANCH ]]; then
+    BRANCH=$(git -C "$DIR" rev-parse --short HEAD 2> /dev/null || :)
+    HASH=1
   fi
   BEHIND=0 AHEAD=0 CONFLICTED=0 STAGED=0 UNSTAGED=0 UNTRACKED=0
   if [[ -n $BRANCH ]]; then
     read -r BEHIND AHEAD < <(git -C "$DIR" rev-list --left-right --count '@{u}...HEAD' 2> /dev/null || echo "0 0")
+    STASHES=$(git -C "$DIR" rev-list --walk-reflogs --count refs/stash -- 2> /dev/null || echo 0)
     read -r CONFLICTED STAGED UNSTAGED UNTRACKED < <(git -C "$DIR" status --porcelain 2> /dev/null | awk '
       BEGIN { c=0; s=0; u=0; t=0 }
       {
@@ -168,12 +203,13 @@ if cache_is_stale; then
       }
       END { print c, s, u, t }')
   fi
-  printf '%s|%s|%s|%s|%s|%s|%s|%s\n' \
+  printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\n' \
     "$BRANCH" "$TAG" "$BEHIND" "$AHEAD" \
-    "$CONFLICTED" "$STAGED" "$UNSTAGED" "$UNTRACKED" > "$CACHE_FILE"
+    "$CONFLICTED" "$STAGED" "$UNSTAGED" "$UNTRACKED" \
+    "$STATE" "$HASH" "$STASHES" > "$CACHE_FILE"
 fi
 
-IFS='|' read -r BRANCH TAG BEHIND AHEAD CONFLICTED STAGED UNSTAGED UNTRACKED < "$CACHE_FILE"
+IFS='|' read -r BRANCH TAG BEHIND AHEAD CONFLICTED STAGED UNSTAGED UNTRACKED STATE HASH STASHES < "$CACHE_FILE"
 
 ((${#WORKTREE} > 16)) && WORKTREE="${WORKTREE:0:15}…"
 ((${#BRANCH} > 16)) && BRANCH="${BRANCH:0:15}…"
@@ -213,11 +249,15 @@ if [[ -n $BRANCH ]]; then
     printf -v GIT_STR '\e[35m%s\e[0m' "$BRANCH"
   elif [[ -n $TAG ]]; then
     printf -v GIT_STR '\e[34m%s\e[0m \e[35m%s\e[0m' "$BRANCH" "$TAG"
+  elif ((HASH)); then
+    printf -v GIT_STR '\e[33m%s\e[0m' "$BRANCH"
   else
     printf -v GIT_STR '\e[34m%s\e[0m' "$BRANCH"
   fi
+  if [[ -n $STATE ]]; then printf -v P '\e[33m%s\e[0m' "$STATE"; GIT_STR+="${GIT_STR:+ }$P"; fi
   if ((BEHIND > 0)); then printf -v P '\e[33m↓%d\e[0m' "$BEHIND"; GIT_STR+="${GIT_STR:+ }$P"; fi
   if ((AHEAD > 0)); then printf -v P '\e[32m↑%d\e[0m' "$AHEAD"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((STASHES > 0)); then printf -v P '\e[35m←%d\e[0m' "$STASHES"; GIT_STR+="${GIT_STR:+ }$P"; fi
   if ((CONFLICTED > 0)); then printf -v P '\e[31m?%d\e[0m' "$CONFLICTED"; GIT_STR+="${GIT_STR:+ }$P"; fi
   if ((STAGED > 0)); then printf -v P '\e[32m+%d\e[0m' "$STAGED"; GIT_STR+="${GIT_STR:+ }$P"; fi
   if ((UNSTAGED > 0)); then printf -v P '\e[33m~%d\e[0m' "$UNSTAGED"; GIT_STR+="${GIT_STR:+ }$P"; fi
