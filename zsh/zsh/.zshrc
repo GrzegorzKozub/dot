@@ -780,36 +780,29 @@ zi ice lucid nocompletions wait'0' && zi light "$ZDOTDIR"/zoxide
 
 # powerlevel10k (https://wiki.zshell.dev/community/gallery/collection/themes#thp-romkatv-powerlevel10k)
 
-# zi ice atload'source $XDG_CONFIG_HOME/zsh/.p10k.zsh' depth'1' lucid nocd nocompletions
-# zi light romkatv/powerlevel10k
+zi ice atload'source $XDG_CONFIG_HOME/zsh/.p10k.zsh' depth'1' lucid nocd nocompletions
+zi light romkatv/powerlevel10k
 
 # starship
 
-export STARSHIP_CONFIG="$XDG_CONFIG_HOME"/starship/starship.toml
-eval "$(starship init zsh)" # zsh-lint disable=security/eval
-RPROMPT=''
-
-autoload -Uz add-zsh-hook add-zle-hook-widget
-
-if [[ $TERM_PROGRAM != claude-desktop ]]; then
-  my_mark_start=$'%{\e]133;A\a%}' my_mark_end=$'%{\e]133;B\a%}'
-  PROMPT=$my_mark_start$PROMPT$my_mark_end
-
-  my-mark-start() { typeset -g my_mark=1; print -n '\e]133;C\a' }
-  my-mark-end() { local code=$?; (( my_mark )) && print -n "\e]133;D;$code\a"; my_mark=0 }
-  add-zsh-hook preexec my-mark-start
-  add-zsh-hook precmd my-mark-end
-fi
-
-my-transient-prompt() {
-  if [[ $PWD == $my_transient_dir ]]; then
-    local PROMPT=${my_mark_start}'%(?.%F{blue}.%F{red})●•%f '${my_mark_end}
-    zle reset-prompt
-  else
-    typeset -g my_transient_dir=$PWD
-  fi
-}
-add-zle-hook-widget line-finish my-transient-prompt
+# export STARSHIP_CONFIG="$XDG_CONFIG_HOME"/starship/starship.toml
+# eval "$(starship init zsh)" # zsh-lint disable=security/eval
+# RPROMPT=''
+#
+# if [[ $TERM_PROGRAM != claude-desktop ]]; then
+#   prompt_mark=$'%{\e]133;A\a%}'
+#   PROMPT='${"'$PROMPT'"/●•/$prompt_mark●•}'
+# fi
+#
+# my-transient-prompt() {
+#   if [[ $PWD == $transient_dir ]]; then
+#     local PROMPT=$prompt_mark'%(?.%F{blue}.%F{red})●•%f '
+#     zle reset-prompt
+#   else
+#     typeset -g transient_dir=$PWD
+#   fi
+# }
+# autoload -Uz add-zle-hook-widget && add-zle-hook-widget line-finish my-transient-prompt
 
 # completion (continued)
 
