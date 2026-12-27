@@ -96,9 +96,12 @@
     local worktree
     local branch_or_tag
 
-    local file="${VCS_STATUS_WORKDIR}/.git"
-    if [[ -f $file ]]; then
-      local line=$(<$file)
+    local branch=$VCS_STATUS_LOCAL_BRANCH
+    local git_dir="${VCS_STATUS_WORKDIR}/.git"
+    if [[ -f $git_dir ]]; then
+      local line=$(<$git_dir)
+      git_dir=${${line#gitdir: }%%$'\n'*}
+      [[ $git_dir == /* ]] || git_dir="${VCS_STATUS_WORKDIR}/${git_dir}"
       if [[ $line == gitdir:*/worktrees/* ]]; then
         worktree=${line##*/worktrees/}
         worktree=${worktree%%$'\n'*}
@@ -107,9 +110,31 @@
       fi
     fi
 
-    if [[ -n $VCS_STATUS_LOCAL_BRANCH ]]; then
+    local action=${VCS_STATUS_ACTION%% *}
+    local steps=${VCS_STATUS_ACTION#$action}
+    case $action in
+      rebase*|am/rebase)
+        action='rebase'
+        local head_name
+        for head_name in "$git_dir"/rebase-{merge,apply}/head-name; do
+          [[ -f $head_name ]] || continue
+          head_name=$(<$head_name)
+          [[ $head_name == refs/heads/* ]] && branch=${head_name#refs/heads/}
+          break
+        done
+        ;;
+      cherry*) action='cherry-pick' ;;
+      revert*) action='revert' ;;
+      '')
+        if [[ -f $git_dir/sequencer/todo ]]; then
+          [[ $(<$git_dir/sequencer/todo) == revert* ]] && action='revert' || action='cherry-pick'
+        fi
+        ;;
+    esac
+
+    if [[ -n $branch ]]; then
       prompt+='%4F'
-      branch_or_tag=${(V)VCS_STATUS_LOCAL_BRANCH}
+      branch_or_tag=${(V)branch}
     elif [[ -n $VCS_STATUS_TAG ]]; then
       prompt+='%5F'
       branch_or_tag=${(V)VCS_STATUS_TAG}
@@ -119,6 +144,7 @@
     prompt+="${branch_or_tag//\%/%%}"
 
     [[ -z $branch_or_tag ]] && prompt+="%3F${VCS_STATUS_COMMIT[1,7]}"
+    [[ -n $action ]] && prompt+=" %3F${action}${steps}"
 
     (( VCS_STATUS_COMMITS_BEHIND )) && prompt+=" %3F${icon_behind}${VCS_STATUS_COMMITS_BEHIND}"
     (( VCS_STATUS_COMMITS_AHEAD )) && prompt+=" %2F${icon_ahead}${VCS_STATUS_COMMITS_AHEAD}"
