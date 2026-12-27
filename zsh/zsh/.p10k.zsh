@@ -78,18 +78,16 @@
       return
     fi
 
-    local icon_behind='↓'
-    local icon_ahead='↑'
-    local icon_push_behind='⇣'
-    local icon_push_ahead='⇡'
+    local icon_behind='󰁅'
+    local icon_ahead='󰁝'
 
-    local icon_stashes='←'
+    local icon_stashes='󰁍'
 
-    local icon_conflicted='?'
+    local icon_conflicted='×'
 
-    local icon_staged='+'
-    local icon_unstaged='~'
-    local icon_untracked='*'
+    local icon_staged='󰄬'
+    local icon_unstaged='󰜥'
+    local icon_untracked='󰐕'
 
     local prompt
 
@@ -112,6 +110,7 @@
 
     local action=${VCS_STATUS_ACTION%% *}
     local steps=${VCS_STATUS_ACTION#$action}
+    steps=${steps/\//󰿟}
     case $action in
       rebase*|am/rebase)
         action='rebase'
@@ -149,8 +148,6 @@
     (( VCS_STATUS_COMMITS_BEHIND )) && prompt+=" %3F${icon_behind}${VCS_STATUS_COMMITS_BEHIND}"
     (( VCS_STATUS_COMMITS_AHEAD )) && prompt+=" %2F${icon_ahead}${VCS_STATUS_COMMITS_AHEAD}"
 
-    (( VCS_STATUS_PUSH_COMMITS_BEHIND )) && prompt+=" %3F${icon_push_behind}${VCS_STATUS_PUSH_COMMITS_BEHIND}"
-    (( VCS_STATUS_PUSH_COMMITS_AHEAD )) && prompt+=" %2F${icon_push_ahead}${VCS_STATUS_PUSH_COMMITS_AHEAD}"
 
     (( VCS_STATUS_STASHES )) && prompt+=" %5F${icon_stashes}${VCS_STATUS_STASHES}"
 

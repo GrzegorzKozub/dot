@@ -169,7 +169,7 @@ git_state() {
     step=$(cat "$dir/$step" 2> /dev/null || :)
     total=$(cat "$dir/$total" 2> /dev/null || :)
     head=$(cat "$dir/head-name" 2> /dev/null || :)
-    if [[ -n $step && -n $total ]]; then STATE+=" $step/$total"; fi
+    if [[ -n $step && -n $total ]]; then STATE+=" $step󰿟$total"; fi
     if [[ $head == refs/heads/* ]]; then STATE_BRANCH=${head#refs/heads/}; fi
   fi
 }
@@ -255,13 +255,13 @@ if [[ -n $BRANCH ]]; then
     printf -v GIT_STR '\e[34m%s\e[0m' "$BRANCH"
   fi
   if [[ -n $STATE ]]; then printf -v P '\e[33m%s\e[0m' "$STATE"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((BEHIND > 0)); then printf -v P '\e[33m↓%d\e[0m' "$BEHIND"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((AHEAD > 0)); then printf -v P '\e[32m↑%d\e[0m' "$AHEAD"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((STASHES > 0)); then printf -v P '\e[35m←%d\e[0m' "$STASHES"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((CONFLICTED > 0)); then printf -v P '\e[31m?%d\e[0m' "$CONFLICTED"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((STAGED > 0)); then printf -v P '\e[32m+%d\e[0m' "$STAGED"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((UNSTAGED > 0)); then printf -v P '\e[33m~%d\e[0m' "$UNSTAGED"; GIT_STR+="${GIT_STR:+ }$P"; fi
-  if ((UNTRACKED > 0)); then printf -v P '\e[31m*%d\e[0m' "$UNTRACKED"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((BEHIND > 0)); then printf -v P '\e[33m󰁅%d\e[0m' "$BEHIND"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((AHEAD > 0)); then printf -v P '\e[32m󰁝%d\e[0m' "$AHEAD"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((STASHES > 0)); then printf -v P '\e[35m󰁍%d\e[0m' "$STASHES"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((CONFLICTED > 0)); then printf -v P '\e[31m×%d\e[0m' "$CONFLICTED"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((STAGED > 0)); then printf -v P '\e[32m󰄬%d\e[0m' "$STAGED"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((UNSTAGED > 0)); then printf -v P '\e[33m󰜥%d\e[0m' "$UNSTAGED"; GIT_STR+="${GIT_STR:+ }$P"; fi
+  if ((UNTRACKED > 0)); then printf -v P '\e[31m󰐕%d\e[0m' "$UNTRACKED"; GIT_STR+="${GIT_STR:+ }$P"; fi
   [[ -n $GIT_STR ]] && PARTS+=("$GIT_STR")
 fi
 
@@ -328,7 +328,7 @@ if [[ -n $USED ]]; then
       CUR_IN_STR=${CUR_IN_STR%?}
     fi
     printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%% %s%s\e[0;%sm\xee\x82\xb4\e[0m' \
-      "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CUR_IN_STR" "${WIN_STR:+/$WIN_STR}" "$CTX_FG"
+      "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CUR_IN_STR" "${WIN_STR:+󰿟$WIN_STR}" "$CTX_FG"
   else
     printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%%\e[0;%sm\xee\x82\xb4\e[0m' \
       "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CTX_FG"
@@ -408,7 +408,7 @@ if [[ -n $SPEND_PCT ]]; then
   ((PCT >= 90)) && C=31
   if [[ -n $SPEND_USD && -n $SPEND_MAX ]]; then
     printf -v M '%.0f' "$SPEND_MAX"
-    printf -v P '\e[%sm %.0f/%s' "$C" "$SPEND_USD" "${SPEND_MAX_LABEL:-$M}"
+    printf -v P '\e[%sm %.0f󰿟%s' "$C" "$SPEND_USD" "${SPEND_MAX_LABEL:-$M}"
   else
     printf -v P '\e[%sm %s%%' "$C" "$PCT"
   fi
