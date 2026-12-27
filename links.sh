@@ -29,6 +29,7 @@ stow --dir="${BASH_SOURCE%/*}" --target="$XDG_CONFIG_HOME" --stow \
   rclone \
   ripgrep \
   silicon \
+  starship \
   tensaku \
   tiddl \
   tmux \
@@ -41,7 +42,7 @@ stow --dir="${BASH_SOURCE%/*}" --target="$XDG_CONFIG_HOME" --stow \
   zed \
   zsh
 
-  # bun iex satty starship
+  # bun iex satty
 
 stow --dir="${BASH_SOURCE%/*}" --target="$XDG_CONFIG_HOME" --no-folding --stow \
   obsidian \

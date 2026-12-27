@@ -1,3 +1,81 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = false
+continuation_prompt = '[ • ](blue)'
+format = '''
+$username$hostname$directory$git_branch$git_commit$git_state$git_status$fill$cmd_duration$status
+$character'''
+
+[character]
+error_symbol = '[●•](red)'
+success_symbol = '[●•](blue)'
+vimcmd_replace_one_symbol = '[●•](yellow)'
+vimcmd_replace_symbol = '[●•](yellow)'
+vimcmd_symbol = '[●•](white)'
+vimcmd_visual_symbol = '[●•](green)'
+
+[cmd_duration]
+format = '[$duration]($style) '
+min_time = 5000
+style = 'purple'
+
+[directory]
+format = '[$path]($style) '
+style = 'cyan'
+truncate_to_repo = false
+truncation_length = 4
+truncation_symbol = '…/'
+
+[fill]
+symbol = ' '
+
+[git_branch]
+format = '[$branch]($style) '
+only_attached = true
+style = 'blue'
+truncation_length = 15
+
+[git_commit]
+format = '[$hash$tag]($style) '
+style = 'yellow'
+tag_disabled = false
+tag_symbol = ' '
+
+[git_state]
+am = 'am'
+am_or_rebase = 'rebase'
+bisect = 'bisect'
+cherry_pick = 'cherry-pick'
+format = '[$state( $progress_current󰿟$progress_total)]($style) '
+merge = 'merge'
+rebase = 'rebase'
+revert = 'revert'
+style = 'yellow'
+
+[git_status]
+ahead = '[󰁝$count](green) '
+behind = '[󰁅$count](yellow) '
+conflicted = '[×$count](red) '
+diverged = '[󰁅$behind_count](yellow) [󰁝$ahead_count](green) '
+format = '$ahead_behind$stashed$conflicted$staged$renamed$index_deleted$modified$worktree_deleted$untracked'
+index_deleted = '[-$count](green) '
+modified = '[󰜥$count](yellow) '
+renamed = '[󰄬$count](green) '
+staged = '[󰄬$count](green) '
+stashed = '[󰁍$count](purple) '
+untracked = '[󰐕$count](red) '
+worktree_deleted = '[-$count](yellow) '
+
+[hostname]
+format = '[@$hostname]($style) '
+style = 'purple'
+
+[status]
+disabled = false
+format = '[$status]($style)'
+style = 'black'
+
+[username]
+format = '[$user]($style) '
+style_root = 'purple'
+style_user = 'purple'
