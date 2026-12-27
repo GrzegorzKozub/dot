@@ -216,7 +216,7 @@ setopt NO_FLOW_CONTROL
 
 # prompt
 
-PS2='%F{8}> %f' # continuation prompt
+PS2='%F{blue} • %f' # continuation prompt
 
 setopt PROMPT_SUBST
 
