@@ -4,7 +4,7 @@ set -o pipefail -u
 LIST=$("$(dirname "$0")"/links.py)
 [ -z "$LIST" ] && tmux display-message 'No links' && exit 0
 
-KEYS="$(echo -e "\e[35m<Enter>\e[0m \e[37mOpen\e[0m · \e[35m<C-c>\e[0m \e[37mCopy\e[0m")"
+KEYS="$(echo -e "\e[35m<Enter>\e[0m \e[37mOpen\e[0m · \e[35m<C-c>\e[0m \e[37mCopy\e[0m")" # · u+00b7 middle dot
 
 SELECTED=$(
   echo -e "$LIST" |

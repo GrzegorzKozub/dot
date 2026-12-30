@@ -69,7 +69,7 @@ fmt_tokens() {
   if ((n >= 1000000)); then
     printf -v OUT '%dM' $(((n + 500000) / 1000000))
   elif ((n >= 1000)); then
-    printf -v OUT '%dk' $(((n + 500) / 1000))
+    printf -v OUT '%dĸ' $(((n + 500) / 1000))
   else
     printf -v OUT '%d' "$n"
   fi
@@ -324,13 +324,14 @@ if [[ -n $USED ]]; then
       ((WIN > 0)) && fmt_tokens WIN_STR "$WIN"
     fi
     # 32k of 400k reads as 32/400k: drop the numerator's unit when it matches
-    if [[ -n $WIN_STR && ${CUR_IN_STR: -1} == "${WIN_STR: -1}" && ${CUR_IN_STR: -1} == [kM] ]]; then
-      CUR_IN_STR=${CUR_IN_STR%?}
-    fi
-    printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%% %s%s\e[0;%sm\xee\x82\xb4\e[0m' \
+    # (whole-suffix match, as ĸ is multibyte and ? would split it in a C locale)
+    for UNIT in ĸ M; do
+      if [[ $CUR_IN_STR == *"$UNIT" && $WIN_STR == *"$UNIT" ]]; then CUR_IN_STR=${CUR_IN_STR%"$UNIT"}; fi
+    done
+    printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s󱉸 %s%s\e[0;%sm\xee\x82\xb4\e[0m' \
       "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CUR_IN_STR" "${WIN_STR:+󰿟$WIN_STR}" "$CTX_FG"
   else
-    printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s%%\e[0;%sm\xee\x82\xb4\e[0m' \
+    printf -v P '\e[%sm\xee\x82\xb6\e[%s;30m%s %s󱉸\e[0;%sm\xee\x82\xb4\e[0m' \
       "$CTX_FG" "$CTX_BG" "$CTX_GLYPH" "$USED_INT" "$CTX_FG"
   fi
   PARTS+=("$P")
@@ -353,7 +354,7 @@ for W in '󰅐:LIMIT_5H:RESET_5H' '󰃮:LIMIT_7D:RESET_7D'; do
   [[ -z $PCT ]] && continue
   printf -v PCT '%.0f' "$PCT"
   if ((PCT >= 90)); then C=31; elif ((PCT >= 80)); then C=33; else C=90; fi
-  printf -v P "\\e[%sm${ICON} %s%%" "$C" "$PCT"
+  printf -v P "\\e[%sm${ICON} %s󱉸" "$C" "$PCT"
   if ((PCT >= 80)) && [[ -n ${!RESET_VAR} ]]; then
     fmt_remaining LEFT "${!RESET_VAR}"
     [[ -n $LEFT ]] && P+=" $LEFT"
@@ -378,7 +379,7 @@ if [[ -z $SPEND_PCT && ${STATUSLINE_SPEND_API:-} == 1 ]]; then
     if [[ $SPEND_MAX =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
       printf -v M '%.0f' "$SPEND_MAX"
       K=$(((M + 500) / 1000)) D=$((M - K * 1000))
-      ((K > 0 && D >= -5 && D <= 5)) && SPEND_MAX_LABEL=${K}k
+      ((K > 0 && D >= -5 && D <= 5)) && SPEND_MAX_LABEL=${K}ĸ
     fi
     # monthly period: resets on the 1st of next month
     SPEND_PERIOD=monthly
@@ -410,7 +411,7 @@ if [[ -n $SPEND_PCT ]]; then
     printf -v M '%.0f' "$SPEND_MAX"
     printf -v P '\e[%sm %.0f󰿟%s' "$C" "$SPEND_USD" "${SPEND_MAX_LABEL:-$M}"
   else
-    printf -v P '\e[%sm %s%%' "$C" "$PCT"
+    printf -v P '\e[%sm %s󱉸' "$C" "$PCT"
   fi
   P+=$'\e[0m'
   LIMITS+=("$P")

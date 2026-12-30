@@ -29,7 +29,7 @@
 
   # prompt_char
 
-  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_{VIINS,VICMD,VIVIS,VIOWR}_CONTENT_EXPANSION='●•'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_{VIINS,VICMD,VIVIS,VIOWR}_CONTENT_EXPANSION='●•' # ● u+25cf black circle, • u+2022 bullet
 
   typeset -g POWERLEVEL9K_PROMPT_CHAR_OVERWRITE_STATE=true
 
@@ -77,16 +77,16 @@
       return
     fi
 
-    local icon_behind='󰁅'
-    local icon_ahead='󰁝'
+    local icon_behind='󰁅' # 󰁅 nf-md-arrow_down
+    local icon_ahead='󰁝' # 󰁝 nf-md-arrow_up
 
-    local icon_stashes='󰁍'
+    local icon_stashes='󰁍' # 󰁍 nf-md-arrow_left
 
-    local icon_conflicted='×'
+    local icon_conflicted='×' # × u+00d7 multiplication sign
 
-    local icon_staged='󰄬'
-    local icon_unstaged='󰜥'
-    local icon_untracked='󰐕'
+    local icon_staged='󰄬' # 󰄬 nf-md-check
+    local icon_unstaged='󰜥' # 󰜥 nf-md-tilde
+    local icon_untracked='󰐕' # 󰐕 nf-md-plus
 
     local prompt
 
@@ -109,7 +109,7 @@
 
     local action=${VCS_STATUS_ACTION%% *}
     local steps=${VCS_STATUS_ACTION#$action}
-    steps=${steps/\//󰿟}
+    steps=${steps/\//󰿟} # 󰿟 nf-md-slash_forward
     case $action in
       rebase*|am/rebase)
         action='rebase'

@@ -19,12 +19,12 @@ list() {
       -v current="$(tmux display-message -p '#{session_name}')" \
       -v home="$HOME" '
       {
-        marker = ($2 == current) ? "\033[33m󰞷\033[0m" : "\302\240"
+        marker = ($2 == current) ? "\033[33m󰞷\033[0m" : "\302\240" # 󰞷 nf-md-console_line
         path = (index($7, home) == 1) ? "~" substr($7, length(home) + 1) : $7
-        row[NR] = marker OFS $2 OFS "" OFS $3 OFS "" OFS $6 OFS "" OFS $4 OFS "" OFS length($5) OFS "" OFS path OFS "" OFS $8
-        zoom[NR] = $9 ? "" : ""
-        sync[NR] = $10 ? "󰓦" : ""
-        alert[NR] = $11 ~ /!/ ? "" : $11 ~ /#/ ? "" : ""
+        row[NR] = marker OFS $2 OFS "" OFS $3 OFS "" OFS $6 OFS "" OFS $4 OFS "" OFS length($5) OFS "" OFS path OFS "" OFS $8 #  nf-oct-clock,  nf-oct-terminal,  nf-cod-window,  nf-cod-layout,  nf-fa-folder_o,  nf-cod-settings_gear
+        zoom[NR] = $9 ? "" : "" #  nf-oct-screen_full
+        sync[NR] = $10 ? "󰓦" : "" # 󰓦 nf-md-sync
+        alert[NR] = $11 ~ /!/ ? "" : $11 ~ /#/ ? "" : "" #  nf-oct-bell,  nf-seti-text
         zooms += $9 != 0; syncs += $10 != 0; alerts += alert[NR] != ""
       }
       # one column per indicator so each lines up vertically; columns no session uses are left out

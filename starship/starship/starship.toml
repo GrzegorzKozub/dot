@@ -7,10 +7,10 @@ $username$hostname$directory$git_branch$git_commit$git_state$git_status$fill$cmd
 $character'''
 add_newline = false
 
-continuation_prompt = '[ • ](blue)' # https://starship.rs/advanced-config/#continuation-prompt
+continuation_prompt = '[ • ](blue)' # • u+2022 bullet, https://starship.rs/advanced-config/#continuation-prompt
 
 [character]
-success_symbol = '[●•](blue)'
+success_symbol = '[●•](blue)' # ● u+25cf black circle
 error_symbol = '[●•](red)'
 vimcmd_symbol = '[●•](white)'
 vimcmd_replace_one_symbol = '[●•](yellow)'
@@ -53,18 +53,18 @@ bisect = 'bisect'
 am = 'am'
 am_or_rebase = 'rebase'
 style = 'yellow'
-format = '[$state( $progress_current󰿟$progress_total)]($style) '
+format = '[$state( $progress_current󰿟$progress_total)]($style) ' # 󰿟 nf-md-slash_forward
 
 [git_status]
 format = '$ahead_behind$stashed$conflicted$staged$renamed$index_deleted$modified$worktree_deleted$untracked'
-conflicted = '[×$count](red) '
-ahead = '[󰁝$count](green) '
-behind = '[󰁅$count](yellow) '
+conflicted = '[×$count](red) ' # × u+00d7 multiplication sign
+ahead = '[󰁝$count](green) ' # 󰁝 nf-md-arrow_up
+behind = '[󰁅$count](yellow) ' # 󰁅 nf-md-arrow_down
 diverged = '[󰁅$behind_count](yellow) [󰁝$ahead_count](green) '
-untracked = '[󰐕$count](red) '
-stashed = '[󰁍$count](purple) '
-modified = '[󰜥$count](yellow) '
-staged = '[󰄬$count](green) '
+untracked = '[󰐕$count](red) ' # 󰐕 nf-md-plus
+stashed = '[󰁍$count](purple) ' # 󰁍 nf-md-arrow_left
+modified = '[󰜥$count](yellow) ' # 󰜥 nf-md-tilde
+staged = '[󰄬$count](green) ' # 󰄬 nf-md-check
 renamed = '[󰄬$count](green) '
 worktree_deleted = '[-$count](yellow) '
 index_deleted = '[-$count](green) '

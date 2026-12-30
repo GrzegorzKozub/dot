@@ -80,7 +80,7 @@ fonts() {
 == != === !== >= <= => ->
               
 🙁 😐 🙂 👍 👎
-'
+' #  nf-fa-files_o,  nf-fa-scissors,  nf-fa-paste,  nf-fa-file,  nf-custom-folder_open,  nf-fa-save,  nf-oct-gear,  nf-fa-exclamation
 }
 
 procs() {
@@ -396,7 +396,7 @@ export FZF_DEFAULT_OPTS="
   --prompt ' '
   --scroll-off 4
   --tabstop 2
-"
+" #  nf-seti-search
 
 [[ -n $TMUX ]] && tmux set-environment -g FZF_DEFAULT_OPTS "$FZF_DEFAULT_OPTS"
 

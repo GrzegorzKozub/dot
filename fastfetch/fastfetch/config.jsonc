@@ -3,7 +3,7 @@
   "display": {
     "bar": {
       "border": { "left": "", "right": "" },
-      "char": { "elapsed": "⠶", "total": " " },
+      "char": { "elapsed": "⠶", "total": " " }, // ⠶ u+2836 braille pattern dots-2356
       "width": 8
     },
     "brightColor": false,
