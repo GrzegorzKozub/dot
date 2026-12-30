@@ -1,6 +1,7 @@
 # Plan: replace imv with mpv as the image viewer
 
-Status: tried on `player` (GNOME, 4K at 200%), then undone. Not applied.
+Status: tried on `player`, on GNOME (4K at 200%) and on Windows 11 (2026-12-30), then undone
+on both. Not applied.
 
 ## Why
 
@@ -75,7 +76,7 @@ In `yazi/yazi/yazi.toml` (separate repo), replace the linux `open_image` entry:
 { run = "mpv --config-dir=$XDG_CONFIG_HOME/mvi %s1", orphan = true, desc = "Open", for = "linux" },
 ```
 
-It was `imv -n %s1 .`. Windows stays on ImageGlass. Run `links.sh` on each machine
+It was `imv -n %s1 .`. For Windows see [below](#windows). Run `links.sh` on each machine
 that gets this change, or images open with mpv's default settings.
 
 ### 5. Optional
@@ -93,6 +94,104 @@ that gets this change, or images open with mpv's default settings.
   image's size and centers the others inside it. Tried it, preferred fitting.
 - In two test runs the image advanced by itself. Not reproduced in 12 more runs, probably
   stray key presses reaching the test window.
+- Untested idea for centering on GNOME: run under xwayland, where apps can position their
+  windows, with `--gpu-api=opengl --gpu-context=x11egl`. May be blurry at 200% unless the
+  `xwayland-native-scaling` experimental feature is on. Otherwise a small GNOME extension
+  could re-center the window.
+
+## Windows
+
+Replaces ImageGlass. Resizing to fit each image works well here: mpv can position its own
+window, so it stays centered.
+
+### 1. Add `mvi` config
+
+Put it in `D:\Users\Greg\AppData\Roaming\mvi` and link it like the other apps. A junction
+doesn't need admin, a symlink does:
+
+```powershell
+New-Item "$env:APPDATA\mvi" -ItemType Junction -Target 'D:\Users\Greg\AppData\Roaming\mvi'
+```
+
+`input.conf` is the same as above. `mpv.conf` has no `gpu-api` and adds `window-corners`:
+
+```conf
+# mpv as an image viewer: mpv --config-dir=%APPDATA%\mvi
+
+vo = gpu-next
+ytdl = no
+image-display-duration = inf
+
+# browse images from the same directory
+
+autocreate-playlist = same
+directory-filter-types = image
+loop-playlist
+
+# window
+
+no-border
+window-corners = round # windows only, or roundsmall
+autofit-larger = 90%x90%
+
+# osd
+
+no-osc
+no-osd-bar
+```
+
+To deploy it to other machines, `mvi` also has to be added to the `Win` repo.
+
+### 2. Use it in yazi
+
+In `yazi.toml`, replace the windows `open_image` entry and keep ImageGlass for what mpv
+can't open:
+
+```toml
+open_image = [
+  { run = "imv -n %s1 .", desc = "Open", for = "linux" },
+  { run = 'mpv --config-dir="%APPDATA%\mvi" %s1', orphan = true, desc = "Open", for = "windows" },
+]
+open_image_alt = [ # not supported by mpv
+  { run = "imv -n %s1 .", desc = "Open", for = "linux" },
+  { run = 'D:\Apps\ImageGlass\ImageGlass.exe %s1', orphan = true, desc = "Open", for = "windows" },
+]
+```
+
+Add this rule before the `image/*` one:
+
+```toml
+{ url = "*.{psd,svg}", use = ["open_image_alt", "reveal"] },
+```
+
+Optional key in `keymap.toml` to open the hovered image in ImageGlass (not tried in yazi):
+
+```toml
+{ on = [".", "i"], run = '''shell 'D:\Apps\ImageGlass\ImageGlass.exe %h' --orphan''', desc = "ImageGlass", for = "windows" },
+```
+
+yazi runs openers with `cmd.exe` and leaves `%APPDATA%` alone, so it expands.
+
+### Findings
+
+- Run time of mpv showing one 1920x1080 png and quitting, RTX 5090, after the first run:
+  d3d11 (the default) ~260-270 ms, opengl ~265-285 ms, vulkan ~845 ms. So `gpu-api` can
+  stay unset.
+- Formats: avif, bmp, gif, heic, ico, jpg, jxl, png, tiff and webp open. svg doesn't (no
+  decoder in this build). The one psd tried, made with ImageMagick, failed too.
+- mpv vs ImageGlass, from running the yazi command to the image being on screen. Only 2 runs
+  per image, a longer benchmark was stopped:
+
+  | | mpv | ImageGlass |
+  | --- | --- | --- |
+  | `arch.png` 1920x1080, 23 KB | ~290 ms | ~340 ms |
+  | `fall75.png` 5120x2880, 16.5 MB | ~435 ms | ~750 ms |
+  | memory | 100-156 MB | 774-970 MB |
+
+- Look: no visible color difference. Downscaling is nearly the same, ImageGlass is slightly
+  more jagged (it's set to `LinearMipmapNearest`). ImageGlass uses almost the full screen
+  height, mpv stops at 90% because of `autofit-larger`.
+- Not compared: zooming in and the time to switch to the next image.
 
 ## Alternative
 
